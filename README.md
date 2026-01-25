@@ -145,3 +145,14 @@ The frontend calls `/api/...` paths. In development you need a reverse proxy tha
 - `/api/server/*` -> `http://localhost:5001/*`
 
 You can use a local reverse proxy (nginx, Caddy, or a small Express proxy) to do this. Without a proxy, update the client to call full URLs.
+
+## Running with Docker Compose
+You can run the entire stack (all 9 services + Postgres) with a single command:
+
+```bash
+docker-compose up --build
+```
+
+The services will be available at their respective ports on `localhost`. The client will be at `http://localhost:3000`.
+
+**Note:** Ensure your `.env` file contains your `OPENAI_API_KEY` and `S3_BUCKET` if you want to use the AI and file features.
