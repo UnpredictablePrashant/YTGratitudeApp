@@ -18,3 +18,7 @@ setup.sh
 start-all.sh
 docker-start.sh
 push-to-dockerhub.sh
+k8s/
+.agent/
+.vscode/
+.idea/

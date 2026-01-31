@@ -1,0 +1,184 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: api-gateway
+spec:
+  ports:
+    - port: 5000
+  selector:
+    app: api-gateway
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-gateway
+spec:
+  selector:
+    matchLabels:
+      app: api-gateway
+  template:
+    metadata:
+      labels:
+        app: api-gateway
+    spec:
+      containers:
+        - name: api-gateway
+          image: bmwmotorrad/ytgratitudeapp-api-gateway:latest
+          ports:
+            - containerPort: 5000
+          envFrom:
+            - configMapRef:
+                name: ytgratitude-config
+          env:
+            - name: OPENAI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: ytgratitude-secrets
+                  key: OPENAI_API_KEY
+            - name: PORT
+              value: "5000"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: moods-api
+spec:
+  ports:
+    - port: 5002
+  selector:
+    app: moods-api
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: moods-api
+spec:
+  selector:
+    matchLabels:
+      app: moods-api
+  template:
+    metadata:
+      labels:
+        app: moods-api
+    spec:
+      containers:
+        - name: moods-api
+          image: bmwmotorrad/ytgratitudeapp-moods-api:latest
+          ports:
+            - containerPort: 5002
+          envFrom:
+            - configMapRef:
+                name: ytgratitude-config
+          env:
+            - name: PORT
+              value: "5002"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: stats-api
+spec:
+  ports:
+    - port: 5003
+  selector:
+    app: stats-api
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: stats-api
+spec:
+  selector:
+    matchLabels:
+      app: stats-api
+  template:
+    metadata:
+      labels:
+        app: stats-api
+    spec:
+      containers:
+        - name: stats-api
+          image: bmwmotorrad/ytgratitudeapp-stats-api:latest
+          ports:
+            - containerPort: 5003
+          envFrom:
+            - configMapRef:
+                name: ytgratitude-config
+          env:
+            - name: PORT
+              value: "5003"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: files-service
+spec:
+  ports:
+    - port: 5004
+  selector:
+    app: files-service
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: files-service
+spec:
+  selector:
+    matchLabels:
+      app: files-service
+  template:
+    metadata:
+      labels:
+        app: files-service
+    spec:
+      containers:
+        - name: files-service
+          image: bmwmotorrad/ytgratitudeapp-files-service:latest
+          ports:
+            - containerPort: 5004
+          envFrom:
+            - configMapRef:
+                name: ytgratitude-config
+          env:
+            - name: S3_BUCKET
+              valueFrom:
+                secretKeyRef:
+                  name: ytgratitude-secrets
+                  key: S3_BUCKET
+            - name: PORT
+              value: "5004"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: server-main
+spec:
+  ports:
+    - port: 5001
+  selector:
+    app: server-main
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: server-main
+spec:
+  selector:
+    matchLabels:
+      app: server-main
+  template:
+    metadata:
+      labels:
+        app: server-main
+    spec:
+      containers:
+        - name: server-main
+          image: bmwmotorrad/ytgratitudeapp-server-main:latest
+          ports:
+            - containerPort: 5001
+          envFrom:
+            - configMapRef:
+                name: ytgratitude-config
+          env:
+            - name: PORT
+              value: "5001"
