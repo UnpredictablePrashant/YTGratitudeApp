@@ -1,0 +1,24 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: moods-api
+spec:
+  selector:
+    matchLabels:
+      app: moods-api
+  template:
+    metadata:
+      labels:
+        app: moods-api
+    spec:
+      containers:
+        - name: moods-api
+          image: bmwmotorrad/ytgratitudeapp-moods-api:latest
+          ports:
+            - containerPort: 5002
+          envFrom:
+            - configMapRef:
+                name: ytgratitude-config
+          env:
+            - name: PORT
+              value: "5002"

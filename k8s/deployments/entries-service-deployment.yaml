@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: entries-service
+spec:
+  selector:
+    matchLabels:
+      app: entries-service
+  template:
+    metadata:
+      labels:
+        app: entries-service
+    spec:
+      containers:
+        - name: entries-service
+          image: bmwmotorrad/ytgratitudeapp-entries-service:latest
+          ports:
+            - containerPort: 50051
+          envFrom:
+            - configMapRef:
+                name: ytgratitude-config
+          env:
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: ytgratitude-secrets
+                  key: POSTGRES_PASSWORD
+            - name: PORT
+              value: "50051"

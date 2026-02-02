@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: moods-service
+spec:
+  selector:
+    matchLabels:
+      app: moods-service
+  template:
+    metadata:
+      labels:
+        app: moods-service
+    spec:
+      containers:
+        - name: moods-service
+          image: bmwmotorrad/ytgratitudeapp-moods-service:latest
+          ports:
+            - containerPort: 50052
+          envFrom:
+            - configMapRef:
+                name: ytgratitude-config
+          env:
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: ytgratitude-secrets
+                  key: POSTGRES_PASSWORD
+            - name: PORT
+              value: "50052"

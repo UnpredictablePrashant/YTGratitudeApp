@@ -1,0 +1,24 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: stats-api
+spec:
+  selector:
+    matchLabels:
+      app: stats-api
+  template:
+    metadata:
+      labels:
+        app: stats-api
+    spec:
+      containers:
+        - name: stats-api
+          image: bmwmotorrad/ytgratitudeapp-stats-api:latest
+          ports:
+            - containerPort: 5003
+          envFrom:
+            - configMapRef:
+                name: ytgratitude-config
+          env:
+            - name: PORT
+              value: "5003"
