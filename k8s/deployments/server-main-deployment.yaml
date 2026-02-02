@@ -1,0 +1,24 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: server-main
+spec:
+  selector:
+    matchLabels:
+      app: server-main
+  template:
+    metadata:
+      labels:
+        app: server-main
+    spec:
+      containers:
+        - name: server-main
+          image: bmwmotorrad/ytgratitudeapp-server-main:latest
+          ports:
+            - containerPort: 5001
+          envFrom:
+            - configMapRef:
+                name: ytgratitude-config
+          env:
+            - name: PORT
+              value: "5001"

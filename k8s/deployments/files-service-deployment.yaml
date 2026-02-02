@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: files-service
+spec:
+  selector:
+    matchLabels:
+      app: files-service
+  template:
+    metadata:
+      labels:
+        app: files-service
+    spec:
+      containers:
+        - name: files-service
+          image: bmwmotorrad/ytgratitudeapp-files-service:latest
+          ports:
+            - containerPort: 5004
+          envFrom:
+            - configMapRef:
+                name: ytgratitude-config
+          env:
+            - name: S3_BUCKET
+              valueFrom:
+                secretKeyRef:
+                  name: ytgratitude-secrets
+                  key: S3_BUCKET
+            - name: PORT
+              value: "5004"

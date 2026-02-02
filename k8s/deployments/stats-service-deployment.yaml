@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: stats-service
+spec:
+  selector:
+    matchLabels:
+      app: stats-service
+  template:
+    metadata:
+      labels:
+        app: stats-service
+    spec:
+      containers:
+        - name: stats-service
+          image: bmwmotorrad/ytgratitudeapp-stats-service:latest
+          ports:
+            - containerPort: 50053
+          envFrom:
+            - configMapRef:
+                name: ytgratitude-config
+          env:
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: ytgratitude-secrets
+                  key: POSTGRES_PASSWORD
+            - name: PORT
+              value: "50053"

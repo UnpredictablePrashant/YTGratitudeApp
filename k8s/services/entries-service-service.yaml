@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: entries-service
+spec:
+  ports:
+    - port: 50051
+  selector:
+    app: entries-service

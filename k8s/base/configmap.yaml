@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ytgratitude-config
+data:
+  PGHOST: "db"
+  PGDATABASE: "gratitude"
+  PGUSER: "postgres"
+  PGPORT: "5432"
+  ENTRIES_SERVICE_ADDR: "entries-service:50051"
+  MOODS_SERVICE_ADDR: "moods-service:50052"
+  STATS_SERVICE_ADDR: "stats-service:50053"
+  AWS_REGION: "us-east-1"

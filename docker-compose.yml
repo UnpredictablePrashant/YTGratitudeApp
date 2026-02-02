@@ -1,0 +1,143 @@
+services:
+  db:
+    image: postgres:14-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: gratitude
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d gratitude"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  entries-service:
+    build:
+      context: .
+      dockerfile: services/entries-service/Dockerfile
+    environment:
+      PGUSER: postgres
+      PGHOST: db
+      PGDATABASE: gratitude
+      PGPASSWORD: password
+      PGPORT: 5432
+      PORT: 50051
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "50051:50051"
+
+  moods-service:
+    build:
+      context: .
+      dockerfile: services/moods-service/Dockerfile
+    environment:
+      PGUSER: postgres
+      PGHOST: db
+      PGDATABASE: gratitude
+      PGPASSWORD: password
+      PGPORT: 5432
+      PORT: 50052
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "50052:50052"
+
+  stats-service:
+    build:
+      context: .
+      dockerfile: services/stats-service/Dockerfile
+    environment:
+      PGUSER: postgres
+      PGHOST: db
+      PGDATABASE: gratitude
+      PGPASSWORD: password
+      PGPORT: 5432
+      PORT: 50053
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "50053:50053"
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: services/api-gateway/Dockerfile
+    environment:
+      ENTRIES_SERVICE_ADDR: entries-service:50051
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      PORT: 5000
+    depends_on:
+      - entries-service
+    ports:
+      - "5000:5000"
+
+  moods-api:
+    build:
+      context: .
+      dockerfile: services/moods-api/Dockerfile
+    environment:
+      MOODS_SERVICE_ADDR: moods-service:50052
+      PORT: 5002
+    depends_on:
+      - moods-service
+    ports:
+      - "5002:5002"
+
+  stats-api:
+    build:
+      context: .
+      dockerfile: services/stats-api/Dockerfile
+    environment:
+      STATS_SERVICE_ADDR: stats-service:50053
+      PORT: 5003
+    depends_on:
+      - stats-service
+    ports:
+      - "5003:5003"
+
+  files-service:
+    build:
+      context: .
+      dockerfile: services/files-service/Dockerfile
+    environment:
+      S3_BUCKET: ${S3_BUCKET:-}
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      PORT: 5004
+    ports:
+      - "5004:5004"
+
+  server-main:
+    build:
+      context: .
+      dockerfile: services/server-main/Dockerfile
+    environment:
+      PGUSER: postgres
+      PGHOST: db
+      PGDATABASE: gratitude
+      PGPASSWORD: password
+      PGPORT: 5432
+      PORT: 5001
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "5001:5001"
+
+  client:
+    build:
+      context: .
+      dockerfile: client/Dockerfile
+    depends_on:
+      - api-gateway
+      - moods-api
+      - stats-api
+      - files-service
+      - server-main
+    ports:
+      - "80:80"

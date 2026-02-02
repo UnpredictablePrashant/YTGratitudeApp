@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: server-main
+spec:
+  ports:
+    - port: 5001
+  selector:
+    app: server-main
